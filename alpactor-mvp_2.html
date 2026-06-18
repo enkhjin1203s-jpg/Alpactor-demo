@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpactor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f7ff;--surface:#ffffff;--surface2:#f3f0ff;--border:#e8e4f8;--border2:#cdc5f0;--text:#1a1630;--muted:#6b6580;--muted2:#9b96b0;--accent:#5c3bfe;--accent-bg:rgba(92,59,254,0.08);--accent-border:rgba(92,59,254,0.25);--green:#00a878;--green-bg:#e6f7f3;--green-border:#99dfd0;--amber:#b45309;--amber-bg:#fef3e2;--amber-border:#f0c070;--red:#dc2626;--red-bg:#fef2f2;--info:#3b82f6;--shadow:0 1px 3px rgba(92,59,254,0.06),0 4px 16px rgba(92,59,254,0.06);--shadow-lg:0 8px 32px rgba(92,59,254,0.12);--radius:10px;--radius-lg:16px;--radius-xl:20px;--font:"Geist",sans-serif;--mono:"Geist Mono",monospace;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh;}
+header{background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 28px;height:62px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:sticky;top:0;z-index:200;}
+.beta-tag{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:0.08em;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-border);padding:3px 8px;border-radius:6px;margin-left:4px;}
+.header-right{display:flex;align-items:center;gap:18px;justify-self:end;}
+.header-link{font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;text-decoration:none;white-space:nowrap;}
+.header-link:hover{color:var(--text);}
+.btn-adv{background:linear-gradient(135deg,var(--accent),#7c5fff);font-size:13px;padding:9px 18px;border:none;}
+.logo{font-family:var(--font);font-size:19px;font-weight:800;letter-spacing:-0.04em;color:var(--text);display:flex;align-items:center;gap:9px;}
+.logo-mark{width:30px;height:30px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.logo-mark svg{width:17px;height:17px;}
+.logo span{color:var(--accent);}
+.role-toggle{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:4px;gap:3px;justify-self:center;}
+.role-btn{font-family:var(--font);font-size:12px;font-weight:600;padding:6px 14px;border:none;border-radius:7px;cursor:pointer;background:transparent;color:var(--muted);transition:all 0.15s;}
+.role-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(92,59,254,0.12);}
+.view{display:none;}.view.active{display:block;}
+.chat-layout{display:grid;grid-template-columns:1fr 1fr;height:calc(100vh - 62px);overflow:hidden;}
+.chat-panel{display:flex;flex-direction:column;border-right:1px solid var(--border);background:var(--surface);overflow:hidden;}
+.chat-header{padding:20px 24px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.chat-header-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.chat-avatar{width:34px;height:34px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.chat-avatar svg{width:18px;height:18px;}
+.chat-name{font-size:14px;font-weight:800;letter-spacing:-0.02em;}
+.chat-status{font-size:11px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:4px;}
+.chat-status::before{content:"";width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block;}
+.chat-sub{font-size:12px;color:var(--muted);line-height:1.5;}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;}
+.chat-messages::-webkit-scrollbar{width:4px;}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+.msg{display:flex;gap:8px;animation:msgIn 0.2s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.msg.user{flex-direction:row-reverse;}
+.msg-bubble{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.55;max-width:85%;}
+.msg.ai .msg-bubble{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px 14px 14px 14px;}
+.msg.user .msg-bubble{background:var(--accent);color:#fff;border-radius:14px 4px 14px 14px;}
+.msg-avatar{width:26px;height:26px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-size:11px;font-weight:700;color:#fff;}
+.msg-avatar.user-av{background:var(--surface2);border:1px solid var(--border);color:var(--muted);}
+.typing-indicator{display:none;align-items:center;gap:8px;padding:8px 0;}
+.typing-indicator.show{display:flex;}
+.typing-dots{display:flex;gap:4px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:4px 14px 14px 14px;}
+.typing-dot{width:6px;height:6px;background:var(--muted2);border-radius:50%;animation:bounce 1.2s infinite;}
+.typing-dot:nth-child(2){animation-delay:0.2s;}
+.typing-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+.suggestions{padding:10px 20px 0;display:flex;flex-wrap:wrap;gap:6px;}
+.suggestion-chip{font-size:11px;font-weight:600;padding:5px 11px;border:1.5px solid var(--accent-border);border-radius:999px;cursor:pointer;background:var(--accent-bg);color:var(--accent);transition:all 0.15s;font-family:var(--font);}
+.suggestion-chip:hover{background:var(--accent);color:#fff;}
+.chat-input-wrap{padding:14px 20px;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface);}
+.chat-input-row{display:flex;gap:8px;align-items:flex-end;}
+.chat-input{flex:1;font-family:var(--font);font-size:13px;padding:10px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);outline:none;resize:none;min-height:42px;max-height:120px;line-height:1.5;transition:border-color 0.15s;}
+.chat-input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(92,59,254,0.08);}
+.send-btn{width:40px;height:40px;background:var(--accent);border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;box-shadow:0 4px 12px rgba(92,59,254,0.3);}
+.send-btn:hover{background:#4a2de0;transform:translateY(-1px);}
+.send-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.send-btn svg{width:16px;height:16px;}
+.manual-link{text-align:center;margin-top:8px;font-size:11px;color:var(--muted2);}
+.manual-link a{color:var(--accent);font-weight:600;cursor:pointer;text-decoration:none;}
+.form-panel{overflow-y:auto;background:var(--bg);}
+.form-panel::-webkit-scrollbar{width:4px;}
+.form-panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+.form-inner{padding:24px 28px 60px;}
+.form-kicker{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+.form-title{font-size:22px;font-weight:800;letter-spacing:-0.04em;margin-bottom:4px;}
+.form-sub{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:20px;}
+.progress-bar-wrap{background:var(--border);border-radius:999px;height:4px;margin-bottom:20px;overflow:hidden;}
+.progress-bar{height:100%;background:var(--accent);border-radius:999px;transition:width 0.4s ease;}
+.fsection{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:20px;margin-bottom:12px;box-shadow:var(--shadow);transition:border-color 0.2s;}
+.fsection.active-section{border-color:var(--accent-border);box-shadow:var(--shadow-lg);}
+.fsection.filled-section{border-color:var(--green-border);}
+.flabel{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.flabel-check{width:16px;height:16px;background:var(--green);border-radius:50%;display:none;align-items:center;justify-content:center;flex-shrink:0;}
+.flabel-check.show{display:flex;}
+.flabel-check svg{width:9px;height:9px;}
+.ai-badge{display:none;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--green);background:var(--green-bg);border:1px solid var(--green-border);padding:2px 7px;border-radius:4px;margin-left:auto;}
+.ai-badge.show{display:inline-flex;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.field-row.single{grid-template-columns:1fr;}
+.field-row.triple{grid-template-columns:1fr 1fr 1fr;}
+.field-row:last-child{margin-bottom:0;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:11px;font-weight:600;color:var(--muted);}
+.field input,.field select,.field textarea{font-family:var(--font);font-size:13px;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);outline:none;transition:all 0.15s;width:100%;-webkit-appearance:none;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(92,59,254,0.08);}
+.field input.ai-filled,.field select.ai-filled,.field textarea.ai-filled{border-color:var(--green)!important;background:var(--green-bg)!important;}
+.field input.err,.field select.err{border-color:var(--red)!important;}
+.field textarea{min-height:68px;resize:vertical;line-height:1.5;}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6580' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;cursor:pointer;}
+.field-error{font-size:11px;color:var(--red);font-weight:500;display:none;}
+.field-error.show{display:block;}
+.box-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.box-opt{border:1.5px solid var(--border);border-radius:14px;padding:13px 14px;cursor:pointer;transition:all 0.15s;background:var(--surface);display:flex;align-items:center;gap:10px;}
+.box-opt:hover{border-color:var(--accent-border);background:var(--accent-bg);}
+.box-opt.selected{border-color:var(--accent);background:var(--accent-bg);box-shadow:0 0 0 2px rgba(92,59,254,0.12);}
+.box-opt.ai-selected{border-color:var(--green);background:var(--green-bg);}
+.box-row-icon{font-size:19px;flex-shrink:0;}
+.box-row-name{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.2;}
+.mat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.mat-card{border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;transition:all 0.15s;background:var(--surface);}
+.mat-card:hover{border-color:var(--accent-border);background:var(--accent-bg);}
+.mat-card.selected{border-color:var(--accent);background:var(--accent-bg);box-shadow:0 0 0 2px rgba(92,59,254,0.12);}
+.mat-card.ai-selected{border-color:var(--green);background:var(--green-bg);}
+.mat-card-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:7px;}
+.mat-card.selected .mat-card-name{color:var(--accent);}
+.mtag{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:0.03em;padding:3px 8px;border-radius:6px;display:inline-block;}
+.mtag-green{background:var(--green-bg);color:var(--green);}
+.mtag-blue{background:#dbeafe;color:#1d4ed8;}
+.mtag-grey{background:#eef0f4;color:#5b6472;}
+.mtag-amber{background:var(--amber-bg);color:var(--amber);}
+.box-icon{font-size:18px;margin-bottom:5px;}
+.box-name{font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.box-desc{font-size:10px;color:var(--muted);line-height:1.3;}
+.mat-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.mat-chip{font-size:12px;font-weight:600;padding:6px 12px;border:1.5px solid var(--border);border-radius:999px;cursor:pointer;background:var(--bg);color:var(--muted);transition:all 0.15s;display:flex;align-items:center;gap:6px;}
+.mat-chip:hover{border-color:var(--accent-border);color:var(--accent);}
+.mat-chip.selected{border-color:var(--accent);background:var(--accent);color:#fff;}
+.mat-chip.ai-selected{border-color:var(--green);background:var(--green);color:#fff;}
+.ppwr-tag{font-size:9px;font-family:var(--mono);padding:2px 5px;border-radius:4px;background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);white-space:nowrap;}
+.mat-chip.selected .ppwr-tag,.mat-chip.ai-selected .ppwr-tag{background:rgba(255,255,255,0.2);color:#fff;border-color:rgba(255,255,255,0.3);}
+.qty-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.qty-chip{font-family:var(--mono);font-size:11px;font-weight:600;padding:5px 11px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;background:var(--bg);color:var(--muted);transition:all 0.15s;}
+.qty-chip:hover{border-color:var(--accent-border);color:var(--accent);}
+.qty-chip.selected{border-color:var(--accent);background:var(--accent);color:#fff;}
+.qty-chip.ai-selected{border-color:var(--green);background:var(--green);color:#fff;}
+.notice{border-radius:var(--radius);padding:9px 13px;font-size:12px;font-weight:500;line-height:1.5;margin-top:10px;display:none;}
+.notice.show{display:block;}
+.notice.green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.notice.amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+.notice.red{background:var(--red-bg);color:var(--red);border:1px solid #fca5a5;}
+.check-group{display:flex;flex-direction:column;gap:9px;margin-top:4px;}
+.check-item{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;color:var(--text);cursor:pointer;}
+.check-item input[type="checkbox"]{accent-color:var(--accent);width:15px;height:15px;cursor:pointer;}
+.upload-zone{border:1.5px dashed var(--border2);border-radius:var(--radius-lg);padding:22px 16px;text-align:center;cursor:pointer;transition:all 0.15s;background:var(--bg);}
+.upload-zone:hover{border-color:var(--accent);background:var(--accent-bg);}
+.upload-zone.has-file{border-style:solid;border-color:var(--green);background:var(--green-bg);}
+.upload-icon{font-size:22px;margin-bottom:6px;opacity:0.5;}
+.upload-text{font-size:12px;color:var(--muted);line-height:1.5;}
+.upload-fname{font-family:var(--mono);font-size:11px;color:var(--green);margin-top:5px;font-weight:600;}
+#preview3d{width:100%;height:200px;border-radius:var(--radius-lg);overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#ede9ff 0%,var(--bg) 100%);position:relative;margin-bottom:12px;border:1px solid var(--border);}
+#preview3d canvas{display:block;width:100%!important;height:100%!important;}
+.preview-hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10px;color:var(--muted);background:rgba(255,255,255,0.9);padding:3px 10px;border-radius:999px;border:1px solid var(--border);pointer-events:none;white-space:nowrap;}
+.preview-badge{position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-border);padding:2px 7px;border-radius:5px;}
+.metrics-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.metric{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:9px 11px;}
+.metric-label{font-family:var(--mono);font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);margin-bottom:2px;font-weight:600;}
+.metric-value{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text);}
+.section-sep{border-top:1px solid var(--border);margin:14px 0;}
+.section-sub{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);margin-bottom:10px;}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.terms-row{display:flex;gap:9px;align-items:flex-start;margin-top:14px;font-size:12px;color:var(--muted);line-height:1.5;}
+.terms-row input{flex-shrink:0;margin-top:2px;accent-color:var(--accent);}
+.btn{font-family:var(--font);font-size:13px;font-weight:700;padding:10px 20px;border-radius:var(--radius);cursor:pointer;transition:all 0.15s;border:1.5px solid transparent;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 14px rgba(92,59,254,0.3);}
+.btn-primary:hover{background:#4a2de0;transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--muted);border-color:var(--border);}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text);}
+.btn-success{background:var(--green);color:#fff;border-color:var(--green);font-size:14px;padding:13px 28px;box-shadow:0 4px 14px rgba(0,168,120,0.3);}
+.btn-success:hover{opacity:0.9;transform:translateY(-1px);}
+.success-wrap{text-align:center;padding:60px 28px;}
+.success-icon{font-size:52px;display:block;margin-bottom:20px;}
+.success-title{font-size:28px;font-weight:800;letter-spacing:-0.04em;margin-bottom:8px;}
+.success-sub{font-size:14px;color:var(--muted);max-width:360px;margin:0 auto 28px;line-height:1.6;}
+.ref-pill{display:inline-flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--accent-border);border-radius:10px;padding:10px 20px;margin-bottom:28px;}
+.ref-label{font-size:11px;color:var(--muted);font-weight:600;}
+.ref-code{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--accent);}
+.next-steps-box{text-align:left;max-width:380px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:20px;}
+.nsteps-label{font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);margin-bottom:14px;font-weight:600;}
+.nstep{display:flex;gap:12px;margin-bottom:12px;font-size:13px;line-height:1.5;}
+.nstep:last-child{margin-bottom:0;}
+.nstep-num{width:22px;height:22px;border-radius:50%;background:var(--accent-bg);border:1.5px solid var(--accent-border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--accent);flex-shrink:0;margin-top:1px;}
+.sup-wrap{max-width:1080px;margin:0 auto;padding:32px 20px 80px;}
+.sup-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;}
+.sup-title{font-size:26px;font-weight:800;letter-spacing:-0.04em;margin-bottom:4px;}
+.sup-sub{font-size:13px;color:var(--muted);}
+.share-card{background:var(--surface);border:1.5px solid var(--accent-border);border-radius:var(--radius-xl);padding:18px 22px;display:flex;align-items:center;gap:16px;margin-bottom:22px;box-shadow:0 4px 20px rgba(92,59,254,0.1);}
+.share-icon{width:42px;height:42px;background:var(--accent);border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0;}
+.share-info{flex:1;min-width:0;}
+.share-label{font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);margin-bottom:5px;font-weight:600;}
+.share-url{font-family:var(--mono);font-size:13px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;width:100%;cursor:text;color:var(--text);font-weight:500;}
+.share-actions{display:flex;gap:8px;flex-shrink:0;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow);}
+.stat-label{font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;font-weight:600;}
+.stat-value{font-size:30px;font-weight:800;letter-spacing:-0.04em;color:var(--text);line-height:1;}
+.inbox-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.inbox-title{font-size:16px;font-weight:800;letter-spacing:-0.03em;}
+.filters{display:flex;gap:6px;}
+.fbtn{font-size:11px;font-weight:700;padding:5px 12px;border:1.5px solid var(--border);border-radius:7px;cursor:pointer;background:var(--surface);color:var(--muted);transition:all 0.15s;font-family:var(--font);}
+.fbtn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.fbtn:hover:not(.active){border-color:var(--accent-border);color:var(--accent);}
+.qcard{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-xl);margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow);transition:border-color 0.15s;cursor:pointer;}
+.qcard:hover{border-color:var(--border2);}
+.qcard.expanded{border-color:var(--accent-border);box-shadow:var(--shadow-lg);}
+.qcard-top{display:flex;align-items:center;gap:14px;padding:14px 18px;}
+.qdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.qdot-new{background:#f59e0b;}.qdot-reviewed{background:var(--info);}.qdot-accepted{background:var(--green);}.qdot-production{background:var(--accent);}.qdot-dispatched{background:var(--muted2);}
+.qref{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted);flex-shrink:0;}
+.qname{font-size:14px;font-weight:700;color:var(--text);flex:1;}
+.qmeta{font-size:11px;color:var(--muted2);display:flex;gap:12px;}
+.badge{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:0.04em;padding:3px 9px;border-radius:5px;text-transform:uppercase;}
+.badge-new{background:#fef3c7;color:#92400e;}.badge-reviewed{background:#dbeafe;color:#1d4ed8;}.badge-accepted{background:var(--green-bg);color:var(--green);}.badge-production{background:var(--accent-bg);color:var(--accent);}.badge-dispatched{background:#f3f4f6;color:#374151;}
+.qdetail{display:none;border-top:1.5px solid var(--border);padding:20px 18px;background:var(--surface2);}
+.qcard.expanded .qdetail{display:block;}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;}
+.dfield{display:flex;flex-direction:column;gap:3px;}
+.dlabel{font-family:var(--mono);font-size:10px;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted2);font-weight:600;}
+.dvalue{font-size:13px;font-weight:600;color:var(--text);}
+.qactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.btn-sm{font-size:11px;font-weight:700;padding:6px 13px;border-radius:7px;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:all 0.15s;font-family:var(--font);}
+.btn-sm:hover{border-color:var(--accent-border);color:var(--accent);}
+.btn-sm.accent{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn-sm.success{background:var(--green);color:#fff;border-color:var(--green);}
+.pipeline-wrap{margin-top:28px;}
+.pipeline-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.pipe-col{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;}
+.pipe-col-title{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.pipe-count{background:var(--border);color:var(--muted2);font-size:10px;padding:1px 6px;border-radius:10px;}
+.pipe-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:6px;font-size:12px;}
+.pipe-ref{font-family:var(--mono);font-size:10px;color:var(--muted2);margin-bottom:2px;font-weight:600;}
+.pipe-name{font-weight:700;color:var(--text);margin-bottom:2px;}
+.pipe-detail{font-size:11px;color:var(--muted);}
+.pipe-empty{font-size:11px;color:var(--muted2);font-family:var(--mono);}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(26,22,48,0.55);z-index:500;align-items:center;justify-content:center;padding:24px;}
+.modal-backdrop.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:28px;max-width:460px;width:100%;box-shadow:0 24px 64px rgba(92,59,254,0.2);}
+.modal-title{font-size:20px;font-weight:800;letter-spacing:-0.03em;margin-bottom:8px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.6;}
+.link-box{background:var(--surface2);border:1.5px solid var(--accent-border);border-radius:var(--radius);padding:12px 14px;font-family:var(--mono);font-size:13px;color:var(--accent);margin-bottom:16px;word-break:break-all;line-height:1.5;font-weight:600;}
+.copied-msg{font-size:12px;color:var(--green);font-weight:700;text-align:center;margin-bottom:12px;display:none;}
+.copied-msg.show{display:block;}
+.pdf-content{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;font-size:12px;line-height:1.8;margin-bottom:16px;max-height:340px;overflow-y:auto;}
+.pdf-sec{font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);margin:12px 0 5px;font-weight:600;}
+.pdf-sec:first-child{margin-top:0;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--text);color:#fff;font-size:12px;font-weight:700;padding:10px 20px;border-radius:999px;z-index:999;transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;box-shadow:0 8px 24px rgba(26,22,48,0.25);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+/* ===== LANDING SCREEN ===== */
+.view-landing{display:none;min-height:100vh;background:radial-gradient(ellipse at 70% 0%,#efeaff 0%,var(--bg) 45%);}
+.view-landing.active{display:block;animation:landingIn 0.5s ease;}
+.view-landing.landing-exit{animation:landingOut 0.42s ease forwards;}
+@keyframes landingIn{from{opacity:0;}to{opacity:1;}}
+@keyframes landingOut{from{opacity:1;transform:scale(1);}to{opacity:0;transform:scale(0.98);}}
+.landing-header{background:transparent;backdrop-filter:none;border:none;padding:0 40px;height:72px;display:grid;grid-template-columns:1fr auto;align-items:center;position:sticky;top:0;z-index:50;}
+.landing-wrap{max-width:1180px;margin:0 auto;padding:20px 40px 60px;}
+.landing-hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;min-height:62vh;}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);background:var(--surface);border:1px solid var(--accent-border);padding:7px 15px;border-radius:999px;margin-bottom:26px;box-shadow:var(--shadow);}
+.pill-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;box-shadow:0 0 0 3px rgba(0,168,120,0.18);}
+.hero-title{font-size:60px;font-weight:800;letter-spacing:-0.045em;line-height:1.02;color:var(--text);margin-bottom:24px;}
+.hero-rotate{color:var(--accent);}
+.hero-cursor{color:var(--accent);font-weight:400;animation:blink 1s steps(2) infinite;}
+@keyframes blink{0%,50%{opacity:1;}51%,100%{opacity:0;}}
+.hero-sub{font-size:17px;color:var(--muted);line-height:1.6;max-width:480px;margin-bottom:30px;}
+.hero-btns{display:flex;gap:14px;margin-bottom:44px;}
+.btn-hero-primary{font-family:var(--font);font-size:16px;font-weight:700;padding:16px 30px;border-radius:14px;border:none;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--accent),#7c5fff);box-shadow:0 10px 30px rgba(92,59,254,0.35);transition:all 0.18s;}
+.btn-hero-primary:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(92,59,254,0.45);}
+.btn-hero-ghost{font-family:var(--font);font-size:16px;font-weight:700;padding:16px 26px;border-radius:14px;border:1.5px solid var(--border2);cursor:pointer;color:var(--text);background:var(--surface);transition:all 0.18s;}
+.btn-hero-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.hero-stats{display:flex;gap:38px;flex-wrap:wrap;}
+.hstat-num{font-size:26px;font-weight:800;letter-spacing:-0.03em;color:var(--text);}
+.hstat-label{font-size:12px;color:var(--muted);margin-top:2px;}
+/* right canvas */
+.landing-right{display:flex;align-items:center;justify-content:center;}
+.hero-canvas{position:relative;width:100%;height:480px;background:linear-gradient(150deg,#f0edff,#e8f5f0);border-radius:28px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-lg);background-image:linear-gradient(rgba(92,59,254,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(92,59,254,0.05) 1px,transparent 1px);background-size:34px 34px;}
+.float-box{position:absolute;border-radius:10px;box-shadow:0 16px 40px rgba(26,22,48,0.18);}
+.fb1{width:130px;height:130px;background:linear-gradient(135deg,#6b4eff,#5c3bfe);top:60px;left:60px;animation:floaty 6s ease-in-out infinite;}
+.fb2{width:150px;height:90px;background:linear-gradient(135deg,#2fd3a8,#00a878);bottom:90px;left:40px;animation:floaty 7s ease-in-out infinite 0.5s;}
+.fb3{width:110px;height:140px;background:linear-gradient(135deg,#54c7ff,#2f9fe0);top:80px;right:50px;animation:floaty 6.5s ease-in-out infinite 1s;}
+.fb4{width:120px;height:70px;background:linear-gradient(135deg,#ffb057,#f59331);bottom:70px;right:90px;animation:floaty 7.5s ease-in-out infinite 0.2s;}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-16px) rotate(1deg);}}
+.cad-card{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:250px;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(26,22,48,0.25);animation:cardFloat 5s ease-in-out infinite;}
+@keyframes cardFloat{0%,100%{transform:translate(-50%,-50%) translateY(0);}50%{transform:translate(-50%,-50%) translateY(-10px);}}
+.cad-card-bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface2);}
+.cad-dot{width:9px;height:9px;border-radius:50%;}
+.cad-card-title{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:0.1em;color:var(--muted);margin-left:6px;}
+.cad-card-body{padding:18px 16px;text-align:center;}
+.cad-box{width:120px;height:90px;margin:0 auto 14px;background:linear-gradient(135deg,#6b4eff,#5c3bfe);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;box-shadow:0 10px 24px rgba(92,59,254,0.3);animation:boxSpin 4s ease-in-out infinite;}
+@keyframes boxSpin{0%,100%{transform:rotateY(-8deg);}50%{transform:rotateY(8deg);}}
+.cad-dims{font-size:15px;font-weight:800;color:var(--text);}
+.cad-spec{font-size:11px;color:var(--muted);margin-top:2px;}
+.cad-cost-row{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);background:#fffdf6;}
+.cad-cost{padding:10px;text-align:center;}
+.cad-cost+.cad-cost{border-left:1px solid var(--border);}
+.cad-cost-label{font-family:var(--mono);font-size:8px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted2);font-weight:600;}
+.cad-cost-val{font-size:13px;font-weight:800;color:var(--accent);margin-top:2px;}
+.cad-status{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:600;color:var(--green);padding:9px;background:var(--green-bg);border-top:1px solid var(--green-border);}
+/* features */
+.landing-features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:50px;}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:26px;box-shadow:var(--shadow);transition:transform 0.18s,box-shadow 0.18s;}
+.feature-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);}
+.feature-icon{width:48px;height:48px;border-radius:13px;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px;}
+.feature-title{font-size:18px;font-weight:800;letter-spacing:-0.02em;margin-bottom:8px;}
+.feature-desc{font-size:14px;color:var(--muted);line-height:1.55;}
+/* entrance animations */
+.anim-up{opacity:0;transform:translateY(20px);animation:animUp 0.6s cubic-bezier(0.22,1,0.36,1) forwards;animation-delay:var(--d,0s);}
+.anim-fade{opacity:0;animation:animFade 0.8s ease forwards;animation-delay:var(--d,0s);}
+@keyframes animUp{to{opacity:1;transform:translateY(0);}}
+@keyframes animFade{to{opacity:1;}}
+@media(max-width:900px){
+  .landing-hero{grid-template-columns:1fr;gap:32px;}
+  .landing-right{order:-1;}
+  .hero-canvas{height:340px;}
+  .hero-title{font-size:44px;}
+  .landing-features{grid-template-columns:1fr;}
+  .landing-header{padding:0 20px;}
+  .landing-wrap{padding:16px 20px 50px;}
+  .landing-header .header-right{display:flex!important;gap:10px;}
+  .landing-header .header-link{display:none;}
+}
+.empty-inbox{text-align:center;padding:48px 20px;color:var(--muted2);font-family:var(--mono);font-size:12px;}
+.review-hero{background:linear-gradient(135deg,#1a1040,#3b2fa0);color:#fff;border-radius:var(--radius-xl);padding:24px;margin-bottom:12px;position:relative;overflow:hidden;}
+@media(max-width:900px){.header-right{display:none;}header{grid-template-columns:1fr auto;}.chat-layout{grid-template-columns:1fr;height:auto;}.chat-panel{height:55vh;border-right:none;border-bottom:1px solid var(--border);}.stats-grid{grid-template-columns:1fr 1fr;}.pipeline-grid{grid-template-columns:1fr 1fr;}.detail-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){header{padding:0 14px;}.box-grid{grid-template-columns:1fr 1fr;}.field-row{grid-template-columns:1fr;}.field-row.triple{grid-template-columns:1fr 1fr;}.contact-grid{grid-template-columns:1fr;}.metrics-row{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ========== LANDING / WELCOME ========== -->
+<div id="view-landing" class="view-landing active">
+  <header class="landing-header">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="5.5" height="5.5" rx="1.2" fill="white"/>
+          <rect x="9.5" y="2" width="5.5" height="5.5" rx="1.2" fill="white" fill-opacity="0.6"/>
+          <rect x="2" y="9.5" width="5.5" height="5.5" rx="1.2" fill="white" fill-opacity="0.6"/>
+          <rect x="9.5" y="9.5" width="5.5" height="5.5" rx="1.2" fill="white" fill-opacity="0.25"/>
+        </svg>
+      </div>
+      Al<span>p</span>actor
+      <span class="beta-tag">BETA</span>
+    </div>
+    <div class="header-right">
+      <a class="header-link" onclick="enterApp('supplier')">For suppliers</a>
+      <a class="header-link" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">How it works</a>
+      <button class="btn btn-primary btn-adv" onclick="enterApp('customer')">Launch app &#8594;</button>
+    </div>
+  </header>
+
+  <div class="landing-wrap">
+    <div class="landing-hero">
+      <div class="landing-left">
+        <div class="hero-pill anim-up" style="--d:0s"><span class="pill-dot"></span> Built for packaging converters &mdash; now in beta</div>
+        <h1 class="hero-title anim-up" style="--d:0.08s">Quote-ready briefs<br>for <span class="hero-rotate" id="heroRotate">egg cartons</span><span class="hero-cursor">|</span><br>in minutes, not emails.</h1>
+        <p class="hero-sub anim-up" style="--d:0.16s">Alpactor gives you a branded intake link. Your customers describe what they need in plain language &mdash; AI turns it into a structured, quote-ready brief in your inbox. No more 10-email back-and-forth.</p>
+        <div class="hero-btns anim-up" style="--d:0.24s">
+          <button class="btn-hero-primary" onclick="enterApp('supplier')">See your quote inbox &#8594;</button>
+          <button class="btn-hero-ghost" onclick="enterApp('customer')">Try the customer intake</button>
+        </div>
+        </div>
+
+      <div class="landing-right anim-fade" style="--d:0.3s">
+        <div class="hero-canvas">
+          <div class="float-box fb1"></div>
+          <div class="float-box fb2"></div>
+          <div class="float-box fb3"></div>
+          <div class="float-box fb4"></div>
+          <div class="cad-card">
+            <div class="cad-card-bar">
+              <span class="cad-dot" style="background:#ff5f57"></span>
+              <span class="cad-dot" style="background:#febc2e"></span>
+              <span class="cad-dot" style="background:#28c840"></span>
+              <span class="cad-card-title">INCOMING BRIEF &middot; NEW</span>
+            </div>
+            <div class="cad-card-body">
+              <div class="cad-box"><span>Alpactor</span></div>
+              <div class="cad-dims">Organic egg cartons &middot; 500 units</div>
+              <div class="cad-spec">300 &times; 100 &times; 75 mm &middot; fibre-based preferred</div>
+            </div>
+            <div class="cad-cost-row">
+              <div class="cad-cost"><div class="cad-cost-label">Deadline</div><div class="cad-cost-val">4 weeks</div></div>
+              <div class="cad-cost"><div class="cad-cost-label">Clarifications needed</div><div class="cad-cost-val">0</div></div>
+            </div>
+            <div class="cad-status"><span class="pill-dot"></span> Structured by AI &middot; Ready to quote</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="landing-features" id="features">
+      <div class="feature-card anim-up" style="--d:0.4s">
+        <div class="feature-icon">&#128172;</div>
+        <div class="feature-title">AI Intake Chat</div>
+        <div class="feature-desc">Customers describe their need in plain language &mdash; the brief fills itself.</div>
+      </div>
+      <div class="feature-card anim-up" style="--d:0.48s">
+        <div class="feature-icon">&#128203;</div>
+        <div class="feature-title">Complete Briefs, First Contact</div>
+        <div class="feature-desc">Dimensions, quantity, deadline &amp; requirements &mdash; no clarification ping-pong.</div>
+      </div>
+      <div class="feature-card anim-up" style="--d:0.56s">
+        <div class="feature-icon">&#129534;</div>
+        <div class="feature-title">Quote Inbox &amp; Pipeline</div>
+        <div class="feature-desc">Track every brief from new to dispatched. Share one link, get structured requests.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header id="appHeader" style="display:none">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="2" width="5.5" height="5.5" rx="1.2" fill="white"/>
+        <rect x="9.5" y="2" width="5.5" height="5.5" rx="1.2" fill="white" fill-opacity="0.6"/>
+        <rect x="2" y="9.5" width="5.5" height="5.5" rx="1.2" fill="white" fill-opacity="0.6"/>
+        <rect x="9.5" y="9.5" width="5.5" height="5.5" rx="1.2" fill="white" fill-opacity="0.25"/>
+      </svg>
+    </div>
+    <span onclick="goLanding()" style="cursor:pointer">Al<span>p</span>actor</span>
+    <span class="beta-tag">BETA</span>
+  </div>
+  <div class="role-toggle">
+    <button class="role-btn active" id="btn-customer" onclick="switchView('customer')">&#128100; Customer</button>
+    <button class="role-btn" id="btn-supplier" onclick="switchView('supplier')">&#127981; Supplier</button>
+  </div>
+  <div class="header-right">
+    <a class="header-link" onclick="goLanding()">Home</a>
+    <button class="btn btn-primary btn-adv" onclick="showToast('Demo: Advanced mode')">Advanced mode &#8594;</button>
+  </div>
+</header>
+
+<!-- CUSTOMER VIEW -->
+<div id="view-customer" class="view">
+  <div class="chat-layout">
+
+    <!-- LEFT: AI CHAT -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="chat-header-top">
+          <div class="chat-avatar">
+            <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="6" height="6" rx="1.2" fill="white"/>
+              <rect x="10" y="2" width="6" height="6" rx="1.2" fill="white" fill-opacity="0.7"/>
+              <rect x="2" y="10" width="6" height="6" rx="1.2" fill="white" fill-opacity="0.7"/>
+              <rect x="10" y="10" width="6" height="6" rx="1.2" fill="white" fill-opacity="0.4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="chat-name">Alpactor AI</div>
+            <div class="chat-status">Online</div>
+          </div>
+        </div>
+        <div class="chat-sub">Describe your packaging need and I will fill in the brief automatically. Or fill the form on the right manually.</div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai">
+          <div class="msg-avatar">A</div>
+          <div class="msg-bubble">Hi! I am here to help you create a packaging brief. Just describe what you need in plain language and I will fill in the form for you automatically.</div>
+        </div>
+        <div class="msg ai">
+          <div class="msg-avatar">A</div>
+          <div class="msg-bubble">For example: <em>"I need 500 egg cartons, about 300x200x100mm, food safe and eco-friendly"</em></div>
+        </div>
+      </div>
+
+      <div class="suggestions" id="suggestions">
+        <div class="suggestion-chip" onclick="useSuggestion(this)">I need organic egg cartons</div>
+        <div class="suggestion-chip" onclick="useSuggestion(this)">About 300x200x100mm</div>
+        <div class="suggestion-chip" onclick="useSuggestion(this)">Around 500 units, eco material</div>
+      </div>
+
+      <div class="typing-indicator" id="typingIndicator">
+        <div class="msg-avatar">A</div>
+        <div class="typing-dots">
+          <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+        </div>
+      </div>
+
+      <div class="chat-input-wrap">
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chatInput" placeholder="Describe your packaging need..." rows="1"
+            onkeydown="chatKeydown(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14 8L2 2l2 6-2 6 12-6z" fill="white"/>
+            </svg>
+          </button>
+        </div>
+        <div class="manual-link">Prefer to fill manually? <a onclick="scrollToForm()">Skip to form</a></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: LIVE FORM -->
+    <div class="form-panel" id="formPanel">
+      <div class="form-inner">
+
+        <div id="successState" style="display:none">
+          <div class="success-wrap">
+            <span class="success-icon">&#9989;</span>
+            <div class="success-title">Brief submitted</div>
+            <p class="success-sub">Your supplier received a structured brief and will follow up within 1-2 business days.</p>
+            <div class="ref-pill">
+              <span class="ref-label">Reference</span>
+              <span class="ref-code" id="successRef">APK-000000</span>
+            </div>
+            <div class="next-steps-box">
+              <div class="nsteps-label">What happens next</div>
+              <div class="nstep"><div class="nstep-num">1</div><div>Your supplier reviews the brief and may contact you with clarification questions.</div></div>
+              <div class="nstep"><div class="nstep-num">2</div><div>You receive a formal quote with pricing, lead time, and material specification.</div></div>
+              <div class="nstep"><div class="nstep-num">3</div><div>Once approved, production begins. Typical lead time is 3-5 weeks.</div></div>
+            </div>
+            <div style="margin-top:24px">
+              <button class="btn btn-ghost" onclick="resetAll()">Submit another brief</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="formState">
+          <div class="form-kicker">Packaging brief</div>
+          <div class="form-title">Your specifications</div>
+          <div class="form-sub">Fields fill automatically as you chat, or type directly.</div>
+          <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+          <!-- S1 -->
+          <div class="fsection" id="sec-product">
+            <div class="flabel">
+              01 &mdash; Product
+              <div class="flabel-check" id="chk-product"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <span class="ai-badge" id="aibadge-product">&#10024; AI filled</span>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Product name *</label><input type="text" id="productName" placeholder="e.g. Organic eggs"><div class="field-error" id="err-productName">Required</div></div>
+              <div class="field"><label>Category *</label>
+                <select id="industry">
+                  <option value="" disabled selected>Select category</option>
+                  <option value="food">Food &amp; beverage</option>
+                  <option value="cosmetics">Cosmetics &amp; beauty</option>
+                  <option value="electronics">Electronics</option>
+                  <option value="pharmaceutical">Pharmaceutical</option>
+                  <option value="retail">Retail / consumer goods</option>
+                  <option value="ecommerce">E-commerce / shipping</option>
+                  <option value="other">Other</option>
+                </select>
+                <div class="field-error" id="err-industry">Required</div>
+              </div>
+            </div>
+            <div class="field-row single">
+              <div class="field"><label>Description &amp; special requirements</label><textarea id="productDesc" placeholder="e.g. Fragile, food-safe required, stacking needed"></textarea></div>
+            </div>
+          </div>
+
+          <!-- S2 -->
+          <div class="fsection" id="sec-dims">
+            <div class="flabel">
+              02 &mdash; Dimensions &amp; Quantity
+              <div class="flabel-check" id="chk-dims"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <span class="ai-badge" id="aibadge-dims">&#10024; AI filled</span>
+            </div>
+            <div class="field-row triple">
+              <div class="field"><label>Length (mm) *</label><input type="number" id="dimL" placeholder="300" min="10"><div class="field-error" id="err-dimL">Required</div></div>
+              <div class="field"><label>Width (mm) *</label><input type="number" id="dimW" placeholder="200" min="10"><div class="field-error" id="err-dimW">Required</div></div>
+              <div class="field"><label>Height (mm) *</label><input type="number" id="dimH" placeholder="100" min="10"><div class="field-error" id="err-dimH">Required</div></div>
+            </div>
+            <div class="field" style="margin-top:10px">
+              <label>Order quantity</label>
+              <div class="qty-chips">
+                <div class="qty-chip" onclick="pickQty(this,'250')">250</div>
+                <div class="qty-chip selected" onclick="pickQty(this,'500')">500</div>
+                <div class="qty-chip" onclick="pickQty(this,'1000')">1,000</div>
+                <div class="qty-chip" onclick="pickQty(this,'2500')">2,500</div>
+                <div class="qty-chip" onclick="pickQty(this,'5000')">5,000</div>
+                <div class="qty-chip" onclick="pickQty(this,'10000')">10,000+</div>
+              </div>
+              <div class="notice amber" id="moq-warn">&#9888; Below minimum order quantity (500 units). Confirm with your supplier.</div>
+            </div>
+            <div class="field" style="margin-top:10px"><label>Required deadline</label><input type="date" id="deadline" style="max-width:200px"></div>
+          </div>
+
+          <!-- S3 -->
+          <div class="fsection" id="sec-packaging">
+            <div class="flabel">
+              03 &mdash; Box Type
+              <div class="flabel-check" id="chk-packaging"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <span class="ai-badge" id="aibadge-packaging">&#10024; AI filled</span>
+            </div>
+            <div class="box-grid">
+              <div class="box-opt" data-type="mailer" onclick="pickBox(this)"><span class="box-row-icon">&#128230;</span><span class="box-row-name">Mailer Box</span></div>
+              <div class="box-opt" data-type="folding" onclick="pickBox(this)"><span class="box-row-icon">&#128451;</span><span class="box-row-name">Folding Carton</span></div>
+              <div class="box-opt" data-type="rigid" onclick="pickBox(this)"><span class="box-row-icon">&#127873;</span><span class="box-row-name">Rigid Box</span></div>
+              <div class="box-opt" data-type="sleeve" onclick="pickBox(this)"><span class="box-row-icon">&#128206;</span><span class="box-row-name">Sleeve + Tray</span></div>
+              <div class="box-opt" data-type="shipping" onclick="pickBox(this)"><span class="box-row-icon">&#128667;</span><span class="box-row-name">Shipping Box</span></div>
+              <div class="box-opt" data-type="retailtray" onclick="pickBox(this)"><span class="box-row-icon">&#128717;</span><span class="box-row-name">Retail Display Tray</span></div>
+              <div class="box-opt" data-type="foodtray" onclick="pickBox(this)"><span class="box-row-icon">&#129367;</span><span class="box-row-name">Food Tray</span></div>
+              <div class="box-opt" data-type="tray" onclick="pickBox(this)"><span class="box-row-icon">&#9898;</span><span class="box-row-name">Molded Pulp Tray</span></div>
+              <div class="box-opt selected" data-type="eggcarton" onclick="pickBox(this)"><span class="box-row-icon">&#128036;</span><span class="box-row-name">6-Egg Carton</span></div>
+            </div>
+          </div>
+
+          <!-- S3b: MATERIAL -->
+          <div class="fsection" id="sec-material">
+            <div class="flabel">
+              04 &mdash; Material preference
+              <div class="flabel-check" id="chk-material"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5L8 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <span class="ai-badge" id="aibadge-material">&#10024; AI filled</span>
+            </div>
+            <div class="mat-grid">
+              <div class="mat-card selected" data-mat="recommend" onclick="pickMat(this)"><div class="mat-card-name">Let supplier recommend</div><span class="mtag mtag-blue">Default</span></div>
+              <div class="mat-card" data-mat="fibre" onclick="pickMat(this)"><div class="mat-card-name">Fibre-based / recyclable</div><span class="mtag mtag-green">Eco</span></div>
+              <div class="mat-card" data-mat="foodsafe" onclick="pickMat(this)"><div class="mat-card-name">Food-safe required</div><span class="mtag mtag-amber">Food contact</span></div>
+              <div class="mat-card" data-mat="premium" onclick="pickMat(this)"><div class="mat-card-name">Premium look &amp; feel</div><span class="mtag mtag-grey">Finish</span></div>
+            </div>
+            <div class="notice green" id="ppwr-info">&#9851; Fibre-based preference noted. Your supplier confirms the exact board grade and PPWR documentation in the quote.</div>
+            <div class="notice red" id="plastic-warn">&#9888; Non-fibre materials may require extra PPWR documentation. Your supplier will advise.</div>
+          </div>
+
+          <!-- placeholder kept for old refs --><div style="display:none" id="plastic-warn-legacy"></div>
+
+          <!-- S4 -->
+          <div class="fsection" id="sec-print">
+            <div class="flabel">05 &mdash; Print, finish &amp; requirements</div>
+            <div class="field-row">
+              <div class="field"><label>Print colours</label><select id="printColors"><option value="1">1 colour</option><option value="2" selected>2 colours</option><option value="cmyk">Full colour (CMYK)</option><option value="none">No print</option></select></div>
+              <div class="field"><label>Surface finish</label><select id="finish"><option value="none">None / natural</option><option value="matte">Matte lamination</option><option value="gloss">Gloss lamination</option><option value="soft">Soft-touch</option></select></div>
+            </div>
+            <div class="section-sep"></div>
+            <div class="section-sub">Special requirements</div>
+            <div class="check-group">
+              <label class="check-item"><input type="checkbox" id="chkFood"> Food-safe / direct food contact</label>
+              <label class="check-item"><input type="checkbox" id="chkFsc"> FSC certified material required</label>
+              <label class="check-item"><input type="checkbox" id="chkStack"> Stackable (load specification needed)</label>
+              <label class="check-item"><input type="checkbox" id="chkDie"> Custom dieline / non-standard shape</label>
+            </div>
+            <div class="section-sep"></div>
+            <div class="section-sub">Reference file (optional)</div>
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+              <div class="upload-icon">&#128206;</div>
+              <div class="upload-text">Upload a photo, sketch, or reference product<br><span style="opacity:0.6;font-size:11px">PNG, JPG, PDF max 10MB</span></div>
+              <div class="upload-fname" id="uploadFname"></div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*,.pdf" style="display:none" onchange="handleUpload(this)">
+          </div>
+
+          <!-- S6 -->
+          <div class="fsection" id="sec-contact">
+            <div class="flabel">06 &mdash; Contact details &amp; submit</div>
+            <div class="contact-grid">
+              <div class="field"><label>Full name *</label><input type="text" id="custName" placeholder="Anna Virtanen"><div class="field-error" id="err-custName">Required</div></div>
+              <div class="field"><label>Work email *</label><input type="email" id="custEmail" placeholder="anna@company.fi"><div class="field-error" id="err-custEmail">Enter a valid email</div></div>
+              <div class="field"><label>Company</label><input type="text" id="custCompany" placeholder="Company name"></div>
+              <div class="field"><label>Phone (optional)</label><input type="tel" id="custPhone" placeholder="+358 40 123 4567"></div>
+            </div>
+            <div class="terms-row">
+              <input type="checkbox" id="termsCheck">
+              <label for="termsCheck">I confirm these details are accurate and agree to be contacted by the supplier. Information is used only for quoting purposes.</label>
+            </div>
+            <div class="field-error" id="err-terms" style="margin-top:6px">Please accept to continue</div>
+            <div style="margin-top:16px">
+              <button class="btn btn-success" onclick="submitBrief()" style="width:100%">Submit quote brief &#8594;</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUPPLIER DASHBOARD -->
+<div id="view-supplier" class="view">
+<div class="sup-wrap">
+  <div class="sup-header">
+    <div><div class="sup-title">Quote inbox</div><div class="sup-sub">Packaging brief requests from your customers</div></div>
+    <button class="btn btn-primary" onclick="openShare()">&#128279; Share intake link</button>
+  </div>
+  <div class="share-card">
+    <div class="share-icon">&#8599;</div>
+    <div class="share-info">
+      <div class="share-label">Your customer intake link</div>
+      <input class="share-url" type="text" value="alpactor.io/brief/prigi-oy" readonly onclick="this.select()">
+    </div>
+    <div class="share-actions">
+      <button class="btn btn-ghost" onclick="copyLink()">Copy</button>
+      <button class="btn btn-primary" onclick="openShare()">Share</button>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">Total briefs</div><div class="stat-value" id="statTotal">0</div></div>
+    <div class="stat-card"><div class="stat-label">New / unreviewed</div><div class="stat-value" id="statNew" style="color:var(--amber)">0</div></div>
+    <div class="stat-card"><div class="stat-label">In production</div><div class="stat-value" id="statProd" style="color:var(--accent)">0</div></div>
+    <div class="stat-card"><div class="stat-label">This month</div><div class="stat-value" id="statMonth">0</div></div>
+  </div>
+  <div class="inbox-bar">
+    <div class="inbox-title">All briefs</div>
+    <div class="filters">
+      <button class="fbtn active" onclick="filterQ('all',this)">All</button>
+      <button class="fbtn" onclick="filterQ('new',this)">New</button>
+      <button class="fbtn" onclick="filterQ('reviewed',this)">Reviewed</button>
+      <button class="fbtn" onclick="filterQ('accepted',this)">Accepted</button>
+      <button class="fbtn" onclick="filterQ('production',this)">In production</button>
+    </div>
+  </div>
+  <div id="quoteInbox"></div>
+  <div class="pipeline-wrap">
+    <div class="inbox-bar" style="margin-bottom:12px"><div class="inbox-title">Production pipeline</div></div>
+    <div class="pipeline-grid">
+      <div class="pipe-col"><div class="pipe-col-title">New <span class="pipe-count" id="pc0">0</span></div><div id="pp0"></div></div>
+      <div class="pipe-col"><div class="pipe-col-title">Quoted <span class="pipe-count" id="pc1">0</span></div><div id="pp1"></div></div>
+      <div class="pipe-col"><div class="pipe-col-title">In production <span class="pipe-count" id="pc2">0</span></div><div id="pp2"></div></div>
+      <div class="pipe-col"><div class="pipe-col-title">Dispatched <span class="pipe-count" id="pc3">0</span></div><div id="pp3"></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="shareModal">
+  <div class="modal">
+    <div class="modal-title">Share your intake link</div>
+    <div class="modal-sub">Send this to customers. They describe their need, AI fills the form, you get a structured brief instantly.</div>
+    <div class="link-box">alpactor.io/brief/prigi-oy</div>
+    <div class="copied-msg" id="copiedMsg">&#10003; Copied to clipboard</div>
+    <div style="display:flex;gap:8px;margin-bottom:18px">
+      <button class="btn btn-primary" style="flex:1" onclick="copyModalLink()">Copy link</button>
+      <button class="btn btn-ghost" onclick="closeModal('shareModal')">Done</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted2);line-height:1.6"><strong style="color:var(--muted)">Tip:</strong> Add to your email signature or paste when a customer first contacts you.</div>
+  </div>
+</div>
+<div class="modal-backdrop" id="pdfModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-title">Brief summary</div>
+    <div class="modal-sub">Review and print this brief for your records.</div>
+    <div class="pdf-content" id="pdfContent"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+      <button class="btn btn-ghost" onclick="closeModal('pdfModal')">Close</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var S={qty:"500",boxType:"eggcarton",material:"recommend",briefs:[],filter:"all",uploadedFile:null,chatHistory:[],isThinking:false};
+var BOX={folding:"Folding Carton",mailer:"Mailer Box",rigid:"Rigid Box",tray:"Molded Pulp Tray",sleeve:"Sleeve + Tray",shipping:"Shipping Box",foodtray:"Food Tray",retailtray:"Retail Display Tray",eggcarton:"6-Egg Carton"};
+var MAT={recommend:"Supplier recommends",fibre:"Fibre-based / recyclable",foodsafe:"Food-safe required",premium:"Premium look & feel",pulp:"Fibre-based / recyclable",kraft:"Fibre-based / recyclable"};
+var PPWR=["fibre","pulp","kraft"];
+
+function switchView(v){
+  document.querySelectorAll(".view").forEach(function(el){el.classList.remove("active");});
+  document.getElementById("view-"+v).classList.add("active");
+  document.querySelectorAll(".role-btn").forEach(function(el){el.classList.remove("active");});
+  document.getElementById("btn-"+v).classList.add("active");
+  if(v==="supplier")renderInbox();
+}
+
+// ===== LANDING -> APP =====
+function enterApp(which){
+  var landing=document.getElementById("view-landing");
+  landing.classList.add("landing-exit");
+  setTimeout(function(){
+    landing.classList.remove("active");
+    document.getElementById("appHeader").style.display="";
+    var v=which||"customer";
+    document.getElementById("view-"+v).classList.add("active");
+    document.querySelectorAll(".role-btn").forEach(function(el){el.classList.remove("active");});
+    document.getElementById("btn-"+v).classList.add("active");
+    if(v==="supplier")renderInbox();
+    window.scrollTo(0,0);
+  },420);
+}
+function goLanding(){
+  document.querySelectorAll(".view").forEach(function(el){el.classList.remove("active");});
+  document.getElementById("appHeader").style.display="none";
+  var landing=document.getElementById("view-landing");
+  landing.classList.remove("landing-exit");
+  landing.classList.add("active");
+  window.scrollTo(0,0);
+}
+
+// ===== ROTATING HEADLINE =====
+var HERO_WORDS=["egg cartons","mailer boxes","pulp trays","folding cartons","rigid boxes"];
+var heroIdx=0,heroChar=0,heroDeleting=false;
+function heroType(){
+  var el=document.getElementById("heroRotate");
+  if(!el)return;
+  var word=HERO_WORDS[heroIdx];
+  if(!heroDeleting){
+    heroChar++;
+    el.textContent=word.slice(0,heroChar);
+    if(heroChar===word.length){heroDeleting=true;return setTimeout(heroType,1400);}
+  }else{
+    heroChar--;
+    el.textContent=word.slice(0,heroChar);
+    if(heroChar===0){heroDeleting=false;heroIdx=(heroIdx+1)%HERO_WORDS.length;}
+  }
+  setTimeout(heroType,heroDeleting?45:90);
+}
+
+// Each user message advances to the next scripted step.
+// Tells a coherent egg-carton story that always demos cleanly.
+var DEMO_SCRIPT=[
+  {
+    reply:"Got it \u2014 organic egg cartons. I have noted the product and set the industry to food &amp; beverage. What are the approximate dimensions (length x width x height)?",
+    fields:{productName:"Organic egg cartons",industry:"food",description:"Recyclable egg cartons for organic free-range eggs"},
+    image:false
+  },
+  {
+    reply:"Perfect, 300 x 200 x 100 mm. Since these are eggs, I have set your material preference to fibre-based / recyclable and marked food-safe \u2014 your supplier will confirm the exact board grade and PPWR documentation in the quote. How many units do you need?",
+    fields:{dimL:300,dimW:200,dimH:100,boxType:"eggcarton",material:"fibre",foodSafe:true,fsc:true},
+    image:true
+  },
+  {
+    reply:"500 units noted. Here is a visual mockup of your packaging based on what you described. Everything looks complete \u2014 please review the form on the right and add your contact details to submit your brief.",
+    fields:{qty:500},
+    image:true,
+    done:true
+  }
+];
+var demoStep=0;
+
+function chatKeydown(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function autoResize(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,120)+"px";}
+function useSuggestion(el){document.getElementById("chatInput").value=el.textContent;sendMessage();}
+function scrollToForm(){document.getElementById("formPanel").scrollTo({top:0,behavior:"smooth"});}
+
+function addMessage(role,text){
+  var msgs=document.getElementById("chatMessages");
+  var div=document.createElement("div");div.className="msg "+role;
+  var av=document.createElement("div");av.className=role==="ai"?"msg-avatar":"msg-avatar user-av";av.textContent=role==="ai"?"A":"You";
+  var bubble=document.createElement("div");bubble.className="msg-bubble";bubble.innerHTML=text.replace(/\n/g,"<br>");
+  if(role==="ai"){div.appendChild(av);div.appendChild(bubble);}else{div.appendChild(bubble);div.appendChild(av);}
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function showTyping(show){var t=document.getElementById("typingIndicator");t.classList.toggle("show",show);var m=document.getElementById("chatMessages");m.scrollTop=m.scrollHeight;}
+
+function addImageMessage(){
+  var msgs=document.getElementById("chatMessages");
+  var div=document.createElement("div");div.className="msg ai";
+  var av=document.createElement("div");av.className="msg-avatar";av.textContent="A";
+  var wrap=document.createElement("div");wrap.className="msg-bubble";wrap.style.padding="8px";wrap.style.maxWidth="78%";
+  var cols={sbs:"#f5f0e8",kraft:"#c8a46e",pulp:"#d4c9a8",micro:"#e8d8b0",greyboard:"#b8b0a4",pulpeco:"#cdd9b5"};
+  var fill=cols[S.material]||"#d4c9a8";
+  // styled SVG mockup render - clearly labelled as a mockup
+  var svg='<div style="position:relative;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#ece8ff,#f3f0ff)">'+
+    '<svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%">'+
+    '<defs><linearGradient id="lid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+fill+'"/><stop offset="1" stop-color="#c4b896"/></linearGradient>'+
+    '<linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+fill+'"/><stop offset="1" stop-color="#b3a884"/></linearGradient></defs>'+
+    // box body (isometric)
+    '<polygon points="70,55 160,40 210,70 120,88" fill="url(#lid)" stroke="#5c3bfe" stroke-width="1.2"/>'+
+    '<polygon points="70,55 120,88 120,128 70,98" fill="url(#side)" stroke="#5c3bfe" stroke-width="1.2"/>'+
+    '<polygon points="120,88 210,70 210,108 120,128" fill="#a89a76" stroke="#5c3bfe" stroke-width="1.2"/>'+
+    // egg dimples on lid
+    '<ellipse cx="105" cy="62" rx="7" ry="4" fill="#b3a884" opacity="0.6"/>'+
+    '<ellipse cx="125" cy="59" rx="7" ry="4" fill="#b3a884" opacity="0.6"/>'+
+    '<ellipse cx="145" cy="56" rx="7" ry="4" fill="#b3a884" opacity="0.6"/>'+
+    '<ellipse cx="115" cy="72" rx="7" ry="4" fill="#b3a884" opacity="0.6"/>'+
+    '<ellipse cx="135" cy="69" rx="7" ry="4" fill="#b3a884" opacity="0.6"/>'+
+    '</svg>'+
+    '<div style="position:absolute;top:7px;right:7px;font-family:var(--mono);font-size:8px;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent);background:rgba(255,255,255,0.92);border:1px solid var(--accent-border);padding:2px 6px;border-radius:4px">Mockup preview</div>'+
+    '</div>'+
+    '<div style="font-size:10px;color:var(--muted2);margin-top:6px;line-height:1.4">Indicative mockup based on your description &mdash; not a manufacturing spec.</div>'+
+    '';
+  wrap.innerHTML=svg;
+  div.appendChild(av);div.appendChild(wrap);
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function sendMessage(){
+  if(S.isThinking)return;
+  var input=document.getElementById("chatInput");var text=input.value.trim();if(!text)return;
+  addMessage("user",text);input.value="";input.style.height="auto";
+  S.isThinking=true;document.getElementById("sendBtn").disabled=true;showTyping(true);
+
+  // Get next scripted step (clamps at last step so demo never breaks)
+  var step=DEMO_SCRIPT[Math.min(demoStep,DEMO_SCRIPT.length-1)];
+
+  setTimeout(function(){
+    showTyping(false);S.isThinking=false;document.getElementById("sendBtn").disabled=false;
+    applyAIFields(step.fields||{});
+    addMessage("ai",step.reply);
+    if(step.image)setTimeout(addImageMessage,250);
+    updateProgress();
+    demoStep++;
+    if(demoStep>=DEMO_SCRIPT.length)document.getElementById("suggestions").style.display="none";
+  },900);
+}
+
+function applyAIFields(d){
+  var filled=false;
+  if(d.productName){setField("productName",d.productName);filled=true;}
+  if(d.industry){setSelect("industry",d.industry);filled=true;}
+  if(d.description){setField("productDesc",d.description);}
+  if(d.dimL){setField("dimL",d.dimL);filled=true;}
+  if(d.dimW){setField("dimW",d.dimW);filled=true;}
+  if(d.dimH){setField("dimH",d.dimH);filled=true;}
+  if(d.qty){
+    var qtys=document.querySelectorAll(".qty-chip");
+    qtys.forEach(function(c){c.classList.remove("selected","ai-selected");});
+    qtys.forEach(function(c){
+      var v=parseInt(c.textContent.replace(/[\s,+]/g,""));
+      if(v===d.qty||(d.qty>=10000&&v===10000)){c.classList.add("ai-selected");S.qty=String(d.qty);filled=true;}
+    });
+    var n=parseInt(d.qty);document.getElementById("moq-warn").classList.toggle("show",n<500);
+  }
+  if(d.boxType){
+    document.querySelectorAll(".box-opt").forEach(function(c){c.classList.remove("selected","ai-selected");});
+    var bt=document.querySelector('[data-type="'+d.boxType+'"]');
+    if(bt){bt.classList.add("ai-selected");S.boxType=d.boxType;filled=true;}
+  }
+  if(d.material){
+    document.querySelectorAll(".mat-card").forEach(function(c){c.classList.remove("selected","ai-selected");});
+    var mt=document.querySelector('[data-mat="'+d.material+'"]');
+    if(mt){mt.classList.add("ai-selected");S.material=d.material;filled=true;updatePpwr();}
+  }
+  if(d.foodSafe)document.getElementById("chkFood").checked=true;
+  if(d.fsc)document.getElementById("chkFsc").checked=true;
+  if(d.stackable)document.getElementById("chkStack").checked=true;
+  if(filled){
+    if(d.productName||d.industry)markSectionFilled("product");
+    if(d.dimL||d.qty)markSectionFilled("dims");
+    if(d.boxType)markSectionFilled("packaging");
+    if(d.material)markSectionFilled("material");
+    updatePreviewMetrics();
+  }
+}
+
+function setField(id,val){
+  var el=document.getElementById(id);if(!el)return;
+  el.value=val;el.classList.add("ai-filled");el.classList.remove("err");
+  var err=document.getElementById("err-"+id);if(err)err.classList.remove("show");
+  setTimeout(function(){el.classList.remove("ai-filled");},3000);
+}
+function setSelect(id,val){
+  var el=document.getElementById(id);if(!el)return;
+  for(var i=0;i<el.options.length;i++){if(el.options[i].value===val){el.selectedIndex=i;break;}}
+  el.classList.add("ai-filled");el.classList.remove("err");
+  var err=document.getElementById("err-"+id);if(err)err.classList.remove("show");
+  setTimeout(function(){el.classList.remove("ai-filled");},3000);
+}
+function markSectionFilled(sec){
+  var chk=document.getElementById("chk-"+sec);var badge=document.getElementById("aibadge-"+sec);
+  if(chk)chk.classList.add("show");if(badge)badge.classList.add("show");
+  var section=document.getElementById("sec-"+sec);if(section)section.classList.add("filled-section");
+}
+function updateProgress(){
+  var fields=[document.getElementById("productName").value.trim(),document.getElementById("industry").value,document.getElementById("dimL").value,document.getElementById("dimW").value,document.getElementById("dimH").value,S.qty,S.boxType,S.material];
+  var filled=fields.filter(function(f){return f&&f.length>0;}).length;
+  document.getElementById("progressBar").style.width=Math.round((filled/fields.length)*100)+"%";
+}
+
+function pickQty(el,val){
+  document.querySelectorAll(".qty-chip").forEach(function(c){c.classList.remove("selected","ai-selected");});
+  el.classList.add("selected");S.qty=val;
+  document.getElementById("moq-warn").classList.toggle("show",parseInt(val)<500);updateProgress();
+}
+function pickBox(el){
+  document.querySelectorAll(".box-opt").forEach(function(c){c.classList.remove("selected","ai-selected");});
+  el.classList.add("selected");S.boxType=el.dataset.type;
+  setTxt("prevType",BOX[S.boxType]||S.boxType);updateProgress();
+  if(_r)refreshPreview();
+}
+function pickMat(el){
+  document.querySelectorAll(".mat-card").forEach(function(c){c.classList.remove("selected","ai-selected");});
+  el.classList.add("selected");S.material=el.dataset.mat;
+  setTxt("prevMat",MAT[S.material]||S.material);updatePpwr();updateProgress();
+  if(_r)refreshPreview();
+}
+function updatePpwr(){
+  var ppwr=document.getElementById("ppwr-info");var pw=document.getElementById("plastic-warn");
+  if(PPWR.indexOf(S.material)>=0){ppwr.classList.add("show");pw.classList.remove("show");}
+  else if(S.material==="plastic"){pw.classList.add("show");ppwr.classList.remove("show");}
+  else{ppwr.classList.remove("show");pw.classList.remove("show");}
+}
+function handleUpload(input){
+  if(!input.files.length)return;var f=input.files[0];
+  document.getElementById("uploadZone").classList.add("has-file");
+  document.getElementById("uploadFname").textContent="\u2713 "+f.name;
+  document.getElementById("uploadZone").querySelector(".upload-text").textContent="File attached. Click to replace.";
+  S.uploadedFile=f.name;
+}
+
+var _r=null;
+function refreshPreview(){}
+function viewIn3D(){}
+function updatePreviewMetrics(){}
+function setTxt(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
+
+function chkReq(id){var el=document.getElementById(id),err=document.getElementById("err-"+id);var ok=el&&el.value.trim().length>0;if(el)el.classList.toggle("err",!ok);if(err)err.classList.toggle("show",!ok);return ok;}
+function chkNum(id){var el=document.getElementById(id),err=document.getElementById("err-"+id);var ok=el&&parseFloat(el.value)>0;if(el)el.classList.toggle("err",!ok);if(err)err.classList.toggle("show",!ok);return ok;}
+function chkEmail(){var el=document.getElementById("custEmail"),err=document.getElementById("err-custEmail");var ok=el&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());if(el)el.classList.toggle("err",!ok);if(err)err.classList.toggle("show",!ok);return ok;}
+function chkTerms(){var el=document.getElementById("termsCheck"),err=document.getElementById("err-terms");var ok=el&&el.checked;if(err)err.classList.toggle("show",!ok);return ok;}
+
+function submitBrief(){
+  var a=chkReq("productName"),b=chkReq("industry"),c=chkNum("dimL"),d=chkNum("dimW"),e=chkNum("dimH"),f=chkReq("custName"),g=chkEmail(),h=chkTerms();
+  if(!(a&&b&&c&&d&&e&&f&&g&&h)){document.getElementById("sec-product").scrollIntoView({behavior:"smooth",block:"start"});return;}
+  var ref="APK-"+Math.floor(100000+Math.random()*900000);
+  document.getElementById("successRef").textContent=ref;
+  var ind=document.getElementById("industry"),pc=document.getElementById("printColors"),fi=document.getElementById("finish");
+  var brief={ref:ref,name:document.getElementById("custName").value,email:document.getElementById("custEmail").value,company:document.getElementById("custCompany").value||"\u2014",product:document.getElementById("productName").value,industry:ind.options[ind.selectedIndex]?ind.options[ind.selectedIndex].text:"\u2014",desc:document.getElementById("productDesc").value,L:document.getElementById("dimL").value,W:document.getElementById("dimW").value,H:document.getElementById("dimH").value,qty:S.qty,deadline:document.getElementById("deadline").value||"Not specified",boxType:S.boxType,material:S.material,print:pc.options[pc.selectedIndex].text,finish:fi.options[fi.selectedIndex].text,foodSafe:document.getElementById("chkFood").checked,fsc:document.getElementById("chkFsc").checked,stackable:document.getElementById("chkStack").checked,customDie:document.getElementById("chkDie").checked,file:S.uploadedFile,ppwr:PPWR.indexOf(S.material)>=0,status:"new",at:new Date().toISOString()};
+  S.briefs.push(brief);
+  try{localStorage.setItem("alpactor_briefs",JSON.stringify(S.briefs));}catch(e){}
+  document.getElementById("formState").style.display="none";
+  document.getElementById("successState").style.display="block";
+  addMessage("ai","Your brief has been submitted! Reference: <strong>"+ref+"</strong>. Your supplier will be in touch within 1-2 business days.");
+  document.getElementById("formPanel").scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetAll(){
+  S.qty="500";S.boxType="eggcarton";S.material="recommend";S.uploadedFile=null;S.chatHistory=[];S.isThinking=false;demoStep=0;
+  ["productName","productDesc","dimL","dimW","dimH","deadline","custName","custEmail","custCompany","custPhone"].forEach(function(id){var el=document.getElementById(id);if(el)el.value="";});
+  document.getElementById("termsCheck").checked=false;
+  ["chkFood","chkFsc","chkStack","chkDie"].forEach(function(id){var el=document.getElementById(id);if(el)el.checked=false;});
+  document.querySelectorAll(".qty-chip").forEach(function(c){c.classList.remove("selected","ai-selected");if(c.textContent.trim()==="500")c.classList.add("selected");});
+  document.querySelectorAll(".box-opt").forEach(function(c){c.classList.remove("selected","ai-selected");});
+  document.querySelector('[data-type="eggcarton"]').classList.add("selected");
+  document.querySelectorAll(".mat-card").forEach(function(c){c.classList.remove("selected","ai-selected");});
+  document.querySelector('[data-mat="pulp"]').classList.add("selected");
+  document.getElementById("uploadZone").classList.remove("has-file");document.getElementById("uploadFname").textContent="";
+  document.getElementById("ppwr-info").classList.add("show");document.getElementById("plastic-warn").classList.remove("show");
+  document.getElementById("progressBar").style.width="0%";
+  ["product","dims","packaging","material"].forEach(function(s){var c=document.getElementById("chk-"+s);if(c)c.classList.remove("show");var b=document.getElementById("aibadge-"+s);if(b)b.classList.remove("show");var sec=document.getElementById("sec-"+s);if(sec)sec.classList.remove("filled-section","active-section");});
+  setTxt("prevDims","Fill form above");
+  setTxt("prevType","6-Egg Carton");
+  setTxt("prevMat","Molded Pulp");
+  document.getElementById("formState").style.display="block";
+  document.getElementById("successState").style.display="none";
+  document.getElementById("chatMessages").innerHTML='<div class="msg ai"><div class="msg-avatar">A</div><div class="msg-bubble">Welcome back! Describe your next packaging need and I will fill in the form for you.</div></div>';
+  document.getElementById("suggestions").style.display="flex";
+  document.getElementById("formPanel").scrollTo({top:0,behavior:"smooth"});
+}
+
+function loadBriefs(){try{var s=localStorage.getItem("alpactor_briefs");if(s)S.briefs=JSON.parse(s);}catch(e){}if(!S.briefs.length)S.briefs=demoBriefs();}
+function demoBriefs(){
+  function ago(d){return new Date(Date.now()-d*864e5).toISOString();}
+  function ahead(d){return new Date(Date.now()+d*864e5).toISOString().slice(0,10);}
+  return [
+    {ref:"APK-274119",name:"Maija Korhonen",email:"maija@korpifarm.fi",company:"Korpi Farm Oy",product:"Organic egg cartons",industry:"Food & beverage",desc:"Free-range eggs, fragile. Logo print on lid. Eco material is important to our customers.",L:"300",W:"200",H:"100",qty:"500",deadline:ahead(28),boxType:"eggcarton",material:"fibre",print:"2 colours",finish:"None / natural",foodSafe:true,fsc:true,stackable:false,customDie:false,file:null,ppwr:true,status:"new",at:ago(0.2)},
+    {ref:"APK-268532",name:"Jonas Lindqvist",email:"jonas@nordicroast.se",company:"Nordic Roast AB",product:"Coffee gift box, 3 \u00d7 250g",industry:"Food & beverage",desc:"Premium retail gift set for holiday season. Matte black with gold foil if possible.",L:"240",W:"160",H:"90",qty:"2,500",deadline:ahead(45),boxType:"rigid",material:"premium",print:"Full colour (CMYK)",finish:"Matte lamination",foodSafe:false,fsc:false,stackable:true,customDie:false,file:"reference_giftbox.jpg",ppwr:false,status:"new",at:ago(1)},
+    {ref:"APK-251977",name:"Anna Virtanen",email:"anna.virtanen@valocos.fi",company:"Valo Cosmetics",product:"Serum bottle mailer",industry:"Cosmetics & beauty",desc:"E-commerce mailer for 30ml glass bottle, needs insert. Unboxing experience matters.",L:"180",W:"120",H:"60",qty:"1,000",deadline:ahead(21),boxType:"mailer",material:"recommend",print:"1 colour",finish:"Soft-touch",foodSafe:false,fsc:true,stackable:false,customDie:true,file:null,ppwr:false,status:"reviewed",at:ago(3)},
+    {ref:"APK-243805",name:"Pekka Niemi",email:"pekka@kuusifoods.fi",company:"Kuusi Foods Oy",product:"Ready-meal food tray",industry:"Food & beverage",desc:"Microwave-safe tray for chilled ready meals, supermarket chain pilot.",L:"190",W:"140",H:"45",qty:"10,000+",deadline:ahead(35),boxType:"foodtray",material:"foodsafe",print:"2 colours",finish:"None / natural",foodSafe:true,fsc:false,stackable:true,customDie:false,file:null,ppwr:false,status:"accepted",at:ago(6)},
+    {ref:"APK-231460",name:"Sofia J\u00e4rvinen",email:"sofia@saimaasoap.fi",company:"Saimaa Soap",product:"Soap bar sleeve + tray",industry:"Retail / consumer goods",desc:"Handmade soap, 4 scent variants. Kraft look preferred.",L:"95",W:"65",H:"35",qty:"5,000",deadline:ahead(14),boxType:"sleeve",material:"fibre",print:"1 colour",finish:"None / natural",foodSafe:false,fsc:true,stackable:false,customDie:false,file:"sleeve_sketch.pdf",ppwr:true,status:"production",at:ago(12)},
+    {ref:"APK-219738",name:"Mikko Saarinen",email:"mikko@lahtibikes.fi",company:"Lahti Bikes Oy",product:"Bike accessory shipping box",industry:"E-commerce / shipping",desc:"Sturdy shipping box for pedal sets, courier-proof.",L:"350",W:"250",H:"120",qty:"1,000",deadline:ahead(7),boxType:"shipping",material:"fibre",print:"1 colour",finish:"None / natural",foodSafe:false,fsc:false,stackable:true,customDie:false,file:null,ppwr:true,status:"dispatched",at:ago(19)}
+  ];
+}
+function renderInbox(){
+  loadBriefs();
+  var list=(S.filter==="all"?S.briefs:S.briefs.filter(function(b){return b.status===S.filter;})).slice().sort(function(a,b){return new Date(b.at)-new Date(a.at);});
+  updateStats();renderPipeline();
+  var box=document.getElementById("quoteInbox");
+  if(!list.length){box.innerHTML='<div class="empty-inbox">No briefs yet. Submit a brief from the customer view to see it here.</div>';return;}
+  box.innerHTML=list.map(function(b){
+    var extras=[b.foodSafe&&"Food-safe",b.fsc&&"FSC certified",b.stackable&&"Stackable",b.customDie&&"Custom dieline"].filter(Boolean).join(", ")||"None";
+    var ppwrLine=b.ppwr?'<div class="notice green show" style="margin-bottom:12px">\u267b PPWR-compliant material selected</div>':'';
+    var plasticLine=b.material==="plastic"?'<div class="notice red show" style="margin-bottom:12px">\u26a0 Plastic selected - check PPWR compliance</div>':'';
+    return '<div class="qcard" id="qc-'+b.ref+'" onclick="toggleQ(\''+b.ref+'\')">'+
+      '<div class="qcard-top"><div class="qdot qdot-'+b.status+'"></div><div class="qref">'+b.ref+'</div>'+
+      '<div class="qname">'+(b.company!=="\u2014"?b.company:b.name)+' \u2014 '+b.product+'</div>'+
+      '<div class="qmeta"><span>'+b.L+'\u00d7'+b.W+'\u00d7'+b.H+' mm</span><span>'+b.qty+' units</span><span>'+BOX[b.boxType]+'</span></div>'+
+      '<div class="badge badge-'+b.status+'">'+b.status+'</div></div>'+
+      '<div class="qdetail">'+ppwrLine+plasticLine+
+      '<div class="detail-grid">'+
+      df("Customer",b.name)+df("Email",b.email)+df("Company",b.company)+
+      df("Dimensions",b.L+" \u00d7 "+b.W+" \u00d7 "+b.H+" mm")+df("Quantity",b.qty+" units")+df("Deadline",b.deadline)+
+      df("Box type",BOX[b.boxType])+df("Material",MAT[b.material])+df("Print",b.print)+
+      df("Finish",b.finish)+df("PPWR",b.ppwr?"\u2713 Compliant":"Check")+df("Special req.",extras)+
+      (b.desc?'<div class="dfield" style="grid-column:1/-1"><div class="dlabel">Notes</div><div class="dvalue" style="font-family:var(--font);font-weight:500;font-size:13px">'+b.desc+'</div></div>':'')+
+      (b.file?df("Reference file","\ud83d\udcce "+b.file):'')+
+      '</div>'+
+      '<div class="qactions">'+
+      '<button class="btn-sm accent" onclick="setStatus(\''+b.ref+'\',\'reviewed\');event.stopPropagation()">Mark reviewed</button>'+
+      '<button class="btn-sm success" onclick="setStatus(\''+b.ref+'\',\'accepted\');event.stopPropagation()">Accept &amp; quote</button>'+
+      '<button class="btn-sm" onclick="setStatus(\''+b.ref+'\',\'production\');event.stopPropagation()">In production</button>'+
+      '<button class="btn-sm" onclick="setStatus(\''+b.ref+'\',\'dispatched\');event.stopPropagation()">Dispatched</button>'+
+      '<button class="btn-sm" onclick="openPdf(\''+b.ref+'\');event.stopPropagation()">Export brief</button>'+
+      '</div></div></div>';
+  }).join("");
+}
+function df(l,v){return '<div class="dfield"><div class="dlabel">'+l+'</div><div class="dvalue">'+v+'</div></div>';}
+function toggleQ(ref){var c=document.getElementById("qc-"+ref);if(c)c.classList.toggle("expanded");}
+function filterQ(f,btn){S.filter=f;document.querySelectorAll(".fbtn").forEach(function(b){b.classList.remove("active");});btn.classList.add("active");renderInbox();}
+function setStatus(ref,status){var b=S.briefs.find(function(x){return x.ref===ref;});if(b){b.status=status;try{localStorage.setItem("alpactor_briefs",JSON.stringify(S.briefs));}catch(e){}renderInbox();showToast("Status updated: "+status);}}
+function updateStats(){var now=new Date();document.getElementById("statTotal").textContent=S.briefs.length;document.getElementById("statNew").textContent=S.briefs.filter(function(b){return b.status==="new";}).length;document.getElementById("statProd").textContent=S.briefs.filter(function(b){return b.status==="production";}).length;document.getElementById("statMonth").textContent=S.briefs.filter(function(b){var d=new Date(b.at);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).length;}
+function renderPipeline(){var stages=["new","reviewed","production","dispatched"];stages.forEach(function(s,i){var items=S.briefs.filter(function(b){return b.status===s;});document.getElementById("pc"+i).textContent=items.length;document.getElementById("pp"+i).innerHTML=items.length?items.map(function(b){return '<div class="pipe-item"><div class="pipe-ref">'+b.ref+'</div><div class="pipe-name">'+(b.company!=="\u2014"?b.company:b.name)+'</div><div class="pipe-detail">'+b.qty+' units \u00b7 '+BOX[b.boxType]+'</div></div>';}).join(""):'<div class="pipe-empty">Empty</div>';});}
+
+function openShare(){document.getElementById("shareModal").classList.add("open");}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+function copyLink(){try{navigator.clipboard.writeText("alpactor.io/brief/prigi-oy");}catch(e){}showToast("Link copied to clipboard");}
+function copyModalLink(){try{navigator.clipboard.writeText("alpactor.io/brief/prigi-oy");}catch(e){}var m=document.getElementById("copiedMsg");m.classList.add("show");setTimeout(function(){m.classList.remove("show");},2000);}
+function openPdf(ref){var b=S.briefs.find(function(x){return x.ref===ref;});if(!b)return;var extras=[b.foodSafe&&"Food-safe",b.fsc&&"FSC certified",b.stackable&&"Stackable",b.customDie&&"Custom dieline"].filter(Boolean).join(", ")||"None";document.getElementById("pdfContent").innerHTML='<div style="font-family:var(--mono);font-size:11px;color:var(--muted2);margin-bottom:10px">'+b.ref+' \u00b7 '+new Date(b.at).toLocaleDateString("fi-FI")+'</div><div class="pdf-sec">Customer</div><div>'+b.name+' \u00b7 '+b.email+(b.company!=="\u2014"?' \u00b7 '+b.company:'')+'</div><div class="pdf-sec">Product</div><div>'+b.product+' ('+b.industry+')</div>'+(b.desc?'<div style="color:var(--muted);font-size:11px;margin-top:3px">'+b.desc+'</div>':'')+'<div class="pdf-sec">Packaging specification</div><div>Box: <strong>'+BOX[b.boxType]+'</strong></div><div>Dimensions: <strong>'+b.L+' \u00d7 '+b.W+' \u00d7 '+b.H+' mm</strong></div><div>Quantity: <strong>'+b.qty+' units</strong></div><div>Material: <strong>'+MAT[b.material]+'</strong>'+(b.ppwr?' (PPWR \u2713)':'')+'</div><div>Print: <strong>'+b.print+'</strong></div><div>Finish: <strong>'+b.finish+'</strong></div><div>Special requirements: <strong>'+extras+'</strong></div><div>Deadline: <strong>'+b.deadline+'</strong></div>'+(b.file?'<div>File: <strong>'+b.file+'</strong></div>':'');document.getElementById("pdfModal").classList.add("open");}
+function showToast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window._tt);window._tt=setTimeout(function(){t.classList.remove("show");},2600);}
+
+document.querySelectorAll(".modal-backdrop").forEach(function(bd){bd.addEventListener("click",function(e){if(e.target===bd)bd.classList.remove("open");});});
+loadBriefs();renderInbox();
+setTimeout(function(){heroChar="rigid boxes".length;heroDeleting=true;heroType();},1400);
+</script>
+</body>
+</html>
